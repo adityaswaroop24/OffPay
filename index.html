@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OffPay — Pay when the internet doesn't</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A1830;
+    --navy-2:#0F2247;
+    --blue:#2E6FF6;
+    --blue-deep:#1B4FD1;
+    --blue-tint:#EAF0FE;
+    --teal:#12B8A6;
+    --bg:#FFFFFF;
+    --bg-soft:#F6F8FC;
+    --ink:#0A1830;
+    --ink-soft:#5B6478;
+    --ink-faint:#8992A6;
+    --line:#E4E9F2;
+    --radius:20px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk', sans-serif;
+    letter-spacing:-0.02em;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  a{ text-decoration:none; color:inherit; }
+  img,svg{ display:block; }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+  section{ position:relative; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 32px; max-width:1180px; margin:0 auto;
+  }
+  .logo{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; font-family:'Space Grotesk',sans-serif; }
+  .logo-mark{ width:30px; height:30px; flex-shrink:0; }
+  .nav-links{ display:flex; gap:34px; font-size:14.5px; font-weight:500; color:var(--ink-soft); }
+  .nav-links a:hover{ color:var(--navy); }
+  .nav-cta{
+    background:var(--navy); color:#fff; padding:10px 20px; border-radius:100px;
+    font-size:14px; font-weight:600; transition:background .2s ease, transform .2s ease;
+  }
+  .nav-cta:hover{ background:var(--blue); transform:translateY(-1px); }
+  .nav-toggle{ display:none; }
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:14px 26px; border-radius:100px; font-weight:600; font-size:15px;
+    cursor:pointer; border:none; transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .btn-primary{ background:var(--blue); color:#fff; box-shadow:0 10px 24px -8px rgba(46,111,246,.55); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -8px rgba(46,111,246,.65); }
+  .btn-ghost{ background:transparent; color:var(--navy); border:1.5px solid var(--line); }
+  .btn-ghost:hover{ border-color:var(--navy); transform:translateY(-2px); }
+  .btn-light{ background:#fff; color:var(--navy); }
+  .btn-light:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -8px rgba(255,255,255,.35); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:96px 0 60px;
+    background:
+      radial-gradient(900px 480px at 82% -10%, rgba(46,111,246,.10), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(18,184,166,.08), transparent 55%);
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; font-weight:600; color:var(--blue-deep);
+    background:var(--blue-tint); padding:7px 14px; border-radius:100px;
+    margin-bottom:22px; letter-spacing:.01em;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--teal); animation:pulse 2s infinite; }
+  @keyframes pulse{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+  .hero h1{
+    font-size:56px; line-height:1.05; font-weight:700; color:var(--navy);
+    margin-bottom:22px;
+  }
+  .hero h1 span{ color:var(--blue); }
+  .hero p.lead{
+    font-size:18px; line-height:1.65; color:var(--ink-soft); max-width:490px; margin-bottom:34px;
+  }
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:38px; }
+  .hero-meta{ display:flex; gap:28px; flex-wrap:wrap; }
+  .hero-meta .item{ font-size:13.5px; color:var(--ink-faint); display:flex; align-items:center; gap:7px; }
+  .hero-meta svg{ width:16px; height:16px; stroke:var(--teal); flex-shrink:0; }
+
+  /* phone mockup */
+  .phone-stage{ display:flex; justify-content:center; position:relative; }
+  .phone{
+    width:290px; height:588px; background:var(--navy);
+    border-radius:42px; padding:12px; box-shadow:0 40px 80px -30px rgba(10,24,48,.45);
+    position:relative;
+  }
+  .phone-notch{
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    width:110px; height:22px; background:var(--navy); border-radius:0 0 16px 16px; z-index:3;
+  }
+  .phone-screen{
+    background:var(--bg-soft); width:100%; height:100%; border-radius:32px; overflow:hidden;
+    display:flex; flex-direction:column; position:relative;
+  }
+  .phone-status{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 20px 8px; font-size:12px; font-family:'IBM Plex Mono',monospace; color:var(--navy); font-weight:600;
+  }
+  .signal-bars{ display:flex; align-items:flex-end; gap:2.5px; height:11px; }
+  .signal-bars span{ width:3.5px; background:var(--navy); border-radius:1px; transition:background .4s ease, opacity .4s ease; }
+  .signal-bars span:nth-child(1){ height:35%; }
+  .signal-bars span:nth-child(2){ height:60%; }
+  .signal-bars span:nth-child(3){ height:80%; }
+  .signal-bars span:nth-child(4){ height:100%; }
+  .phone.offline .signal-bars span{ background:var(--ink-faint); opacity:.35; }
+  .offline-chip{
+    font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:100px;
+    background:var(--ink-faint); color:#fff; opacity:0; transform:scale(.85);
+    transition:all .35s ease; letter-spacing:.02em;
+  }
+  .phone.offline .offline-chip{ opacity:1; transform:scale(1); background:var(--navy); }
+  .phone-body{ padding:18px 20px; flex:1; display:flex; flex-direction:column; gap:14px; }
+  .pay-card{
+    background:#fff; border-radius:18px; padding:20px; box-shadow:0 12px 30px -18px rgba(10,24,48,.2);
+  }
+  .pay-card .label{ font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+  .pay-card .amount{ font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:700; color:var(--navy); margin-bottom:14px; }
+  .pay-row{ display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:var(--ink-soft); padding:8px 0; border-top:1px dashed var(--line); }
+  .pay-row:first-of-type{ border-top:none; }
+  .pay-status-track{
+    background:#fff; border-radius:18px; padding:18px 20px; display:flex; align-items:center; gap:12px;
+    box-shadow:0 12px 30px -18px rgba(10,24,48,.2);
+  }
+  .status-icon{
+    width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    background:var(--blue-tint); transition:background .4s ease;
+  }
+  .status-icon svg{ width:17px; height:17px; stroke:var(--blue); transition:stroke .4s ease; }
+  .phone.synced .status-icon{ background:#E4F8F4; }
+  .phone.synced .status-icon svg{ stroke:var(--teal); }
+  .status-text .t1{ font-size:13px; font-weight:600; color:var(--navy); }
+  .status-text .t2{ font-size:11.5px; color:var(--ink-faint); font-family:'IBM Plex Mono',monospace; margin-top:2px; }
+  .pulse-ring{
+    position:absolute; border-radius:50%; border:1.5px solid var(--teal); opacity:0;
+  }
+  .phone.offline .pulse-ring{ animation:ring 1.8s ease-out infinite; }
+  @keyframes ring{ 0%{ transform:scale(.6); opacity:.6; } 100%{ transform:scale(1.9); opacity:0; } }
+
+  .float-tag{
+    position:absolute; background:#fff; border-radius:14px; padding:10px 14px;
+    box-shadow:0 16px 34px -16px rgba(10,24,48,.3); display:flex; align-items:center; gap:8px;
+    font-size:12.5px; font-weight:600; color:var(--navy);
+  }
+  .float-tag.limit{ top:8%; left:-14px; }
+  .float-tag.limit .swatch{ width:8px; height:8px; border-radius:2px; background:var(--blue); }
+  .float-tag.nearby{ bottom:10%; right:-18px; }
+  .float-tag.nearby svg{ width:14px; height:14px; stroke:var(--teal); }
+
+  /* ---------- SECTION HEADS ---------- */
+  .kicker{ font-size:13px; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:.09em; margin-bottom:14px; }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head h2{ font-size:38px; font-weight:700; color:var(--navy); line-height:1.15; margin-bottom:16px; }
+  .section-head p{ font-size:16.5px; color:var(--ink-soft); line-height:1.6; }
+  .center{ text-align:center; margin-left:auto; margin-right:auto; }
+
+  /* ---------- PROBLEM ---------- */
+  .problem{ padding:110px 0; background:var(--bg-soft); }
+  .problem-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  .problem-card{
+    background:#fff; border:1px solid var(--line); border-radius:16px; padding:26px 18px;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .problem-card:hover{ transform:translateY(-5px); box-shadow:0 20px 40px -22px rgba(10,24,48,.2); border-color:transparent; }
+  .problem-card .icon{
+    width:42px; height:42px; border-radius:11px; background:var(--navy); display:flex; align-items:center; justify-content:center; margin-bottom:16px;
+  }
+  .problem-card .icon svg{ width:20px; height:20px; stroke:#fff; }
+  .problem-card h4{ font-size:14.5px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .problem-card p{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
+  .problem-thesis{
+    text-align:center; margin-top:52px; font-family:'Space Grotesk',sans-serif;
+    font-size:22px; font-weight:600; color:var(--navy);
+  }
+  .problem-thesis .strike{ color:var(--ink-faint); text-decoration:line-through; text-decoration-color:var(--blue); }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how{ padding:110px 0; }
+  .flow{ display:flex; align-items:center; gap:0; }
+  .flow-step{
+    flex:1; text-align:center; position:relative; padding:0 8px;
+  }
+  .flow-step .num{
+    width:52px; height:52px; border-radius:50%; background:#fff; border:2px solid var(--blue);
+    color:var(--blue); font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px;
+    display:flex; align-items:center; justify-content:center; margin:0 auto 18px; position:relative; z-index:2;
+  }
+  .flow-step h4{ font-size:15px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .flow-step p{ font-size:12.5px; color:var(--ink-faint); }
+  .flow-line{
+    position:absolute; top:26px; left:calc(-50% + 26px); width:calc(100% - 52px); height:2px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); z-index:1;
+  }
+  .flow-step:first-child .flow-line{ display:none; }
+  .sync-strip{
+    margin-top:56px; background:var(--navy); border-radius:20px; padding:28px 36px;
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    color:#fff;
+  }
+  .sync-strip .left{ display:flex; align-items:center; gap:16px; }
+  .sync-strip .icon-wrap{ width:48px; height:48px; border-radius:12px; background:rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; }
+  .sync-strip .icon-wrap svg{ width:22px; height:22px; stroke:var(--teal); }
+  .sync-strip h4{ font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:700; margin-bottom:3px; }
+  .sync-strip p{ font-size:13px; color:#B8C2D9; }
+
+  /* ---------- FEATURES ---------- */
+  .features{ padding:110px 0; background:var(--bg-soft); }
+  .feat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .feat-card{
+    background:#fff; border-radius:18px; padding:30px 26px; border:1px solid var(--line);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .feat-card:hover{ transform:translateY(-4px); box-shadow:0 20px 40px -22px rgba(10,24,48,.18); }
+  .feat-card .icon{ width:38px; height:38px; margin-bottom:18px; }
+  .feat-card .icon svg{ width:100%; height:100%; stroke:var(--blue); }
+  .feat-card h4{ font-size:16px; font-weight:700; color:var(--navy); margin-bottom:8px; }
+  .feat-card p{ font-size:13.5px; color:var(--ink-soft); line-height:1.55; }
+  .feat-card.highlight{
+    background:var(--navy); color:#fff; border:none; grid-column:span 1; position:relative; overflow:hidden;
+  }
+  .feat-card.highlight::after{
+    content:""; position:absolute; inset:0; background:radial-gradient(260px 180px at 90% 0%, rgba(46,111,246,.35), transparent 70%);
+  }
+  .feat-card.highlight .icon svg{ stroke:var(--teal); }
+  .feat-card.highlight h4{ color:#fff; }
+  .feat-card.highlight p{ color:#B8C2D9; }
+  .feat-card.highlight .big{
+    font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:700; margin:10px 0 6px; position:relative; z-index:1;
+  }
+
+  /* ---------- SECURITY ---------- */
+  .security{ padding:110px 0; }
+  .security-wrap{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px; align-items:center; }
+  .ledger{
+    background:var(--navy); border-radius:22px; padding:8px; box-shadow:0 30px 60px -30px rgba(10,24,48,.4);
+  }
+  .ledger-inner{ background:var(--navy-2); border-radius:16px; padding:26px; }
+  .ledger-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.1); }
+  .ledger-head span{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#8FA0C7; }
+  .ledger-row{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+  .ledger-row:last-child{ border-bottom:none; }
+  .ledger-row .dot{ width:7px; height:7px; border-radius:50%; background:var(--teal); flex-shrink:0; }
+  .ledger-row .txt{ flex:1; font-size:13px; color:#fff; font-weight:500; }
+  .ledger-row .id{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#8FA0C7; }
+  .security-list{ display:flex; flex-direction:column; gap:22px; }
+  .sec-item{ display:flex; gap:16px; }
+  .sec-item .icon{ width:38px; height:38px; border-radius:10px; background:var(--blue-tint); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .sec-item .icon svg{ width:18px; height:18px; stroke:var(--blue); }
+  .sec-item h4{ font-size:15.5px; font-weight:700; color:var(--navy); margin-bottom:4px; }
+  .sec-item p{ font-size:13.5px; color:var(--ink-soft); line-height:1.5; }
+
+  /* ---------- MVP ---------- */
+  .mvp{ padding:110px 0; background:var(--bg-soft); }
+  .mvp-screens{ display:flex; justify-content:center; gap:22px; margin-bottom:52px; }
+  .mini-phone{
+    width:170px; height:340px; background:var(--navy); border-radius:26px; padding:8px;
+    box-shadow:0 24px 50px -24px rgba(10,24,48,.35); position:relative;
+  }
+  .mini-phone:nth-child(2){ transform:translateY(-18px); }
+  .mini-phone-screen{ background:#fff; width:100%; height:100%; border-radius:19px; padding:16px 14px; display:flex; flex-direction:column; gap:10px; }
+  .mini-phone-screen .tag{ font-size:9px; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:.05em; }
+  .mini-phone-screen .block{ background:var(--bg-soft); border-radius:8px; height:14px; width:80%; }
+  .mini-phone-screen .block.short{ width:50%; }
+  .mini-phone-screen .circle-cta{ margin-top:auto; background:var(--blue); color:#fff; font-size:10px; font-weight:700; text-align:center; padding:9px; border-radius:100px; }
+  .mvp-text{ text-align:center; max-width:560px; margin:0 auto; }
+  .mvp-text h3{ font-size:26px; font-weight:700; color:var(--navy); margin-bottom:14px; font-family:'Space Grotesk',sans-serif; }
+  .mvp-question{
+    display:inline-flex; align-items:center; gap:16px; margin-top:26px; flex-wrap:wrap; justify-content:center;
+  }
+  .mvp-question span{ font-size:16px; font-weight:600; color:var(--navy); }
+
+  /* ---------- FINAL CTA ---------- */
+  .final-cta{
+    padding:100px 0; background:var(--navy); color:#fff; text-align:center; position:relative; overflow:hidden;
+  }
+  .final-cta::before{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(600px 320px at 50% 0%, rgba(46,111,246,.28), transparent 65%);
+  }
+  .final-cta-inner{ position:relative; z-index:1; max-width:620px; margin:0 auto; }
+  .final-cta h2{ font-size:38px; font-weight:700; margin-bottom:16px; line-height:1.2; }
+  .final-cta p{ font-size:16px; color:#B8C2D9; margin-bottom:36px; }
+  .cta-form{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .cta-form input{
+    padding:14px 18px; border-radius:100px; border:1.5px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.06); color:#fff; font-size:14.5px; width:280px; outline:none;
+  }
+  .cta-form input::placeholder{ color:#8792AC; }
+  .cta-form input:focus{ border-color:var(--blue); }
+  .cta-note{ font-size:12.5px; color:#7C87A3; margin-top:16px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding:44px 0; }
+  .footer-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+  footer .logo{ font-size:16px; }
+  footer p{ font-size:13px; color:var(--ink-faint); }
+  .footer-social{ display:flex; gap:14px; }
+  .footer-social a{ width:36px; height:36px; border-radius:50%; background:var(--bg-soft); display:flex; align-items:center; justify-content:center; transition:background .2s ease; }
+  .footer-social a:hover{ background:var(--blue-tint); }
+  .footer-social svg{ width:16px; height:16px; stroke:var(--navy); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 980px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .phone-stage{ order:-1; margin-bottom:10px; }
+    .hero h1{ font-size:42px; }
+    .problem-grid{ grid-template-columns:repeat(3,1fr); }
+    .feat-grid{ grid-template-columns:repeat(2,1fr); }
+    .security-wrap{ grid-template-columns:1fr; }
+    .flow{ flex-direction:column; gap:34px; align-items:flex-start; }
+    .flow-line{ display:none; }
+    .flow-step{ text-align:left; display:flex; align-items:center; gap:16px; }
+    .flow-step .num{ margin:0; flex-shrink:0; }
+    .nav-links{ display:none; }
+  }
+  @media (max-width: 640px){
+    .wrap{ padding:0 20px; }
+    nav{ padding:14px 20px; }
+    .hero{ padding:56px 0 40px; }
+    .hero h1{ font-size:33px; }
+    .hero p.lead{ font-size:16px; }
+    .problem-grid{ grid-template-columns:repeat(2,1fr); }
+    .feat-grid{ grid-template-columns:1fr; }
+    .section-head h2{ font-size:28px; }
+    .mvp-screens{ display:none; }
+    .cta-form input{ width:100%; }
+    .sync-strip{ flex-direction:column; align-items:flex-start; }
+    .phone{ width:250px; height:508px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 30 30" fill="none">
+        <rect width="30" height="30" rx="8" fill="#0A1830"/>
+        <path d="M9 20V10L15 15L21 10V20" stroke="#2E6FF6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15" cy="6.5" r="1.4" fill="#12B8A6"/>
+      </svg>
+      OffPay
+    </div>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#mvp">Prototype</a>
+    </div>
+    <a href="#cta" class="nav-cta">Join Early Access</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Prototype live — built for India's connectivity gaps</div>
+      <h1>Digital payments,<br>even <span>without internet.</span></h1>
+      <p class="lead">OffPay lets you send and receive money over Bluetooth and nearby-device transfer when there's no signal — then syncs securely the moment you're back online. Pay when the internet doesn't.</p>
+      <div class="hero-actions">
+        <a href="#mvp" class="btn btn-primary">View Prototype →</a>
+        <a href="#cta" class="btn btn-ghost">Join Early Access</a>
+      </div>
+      <div class="hero-meta">
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m8-8H4"/></svg> No SIM, no signal, no problem</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m8-8H4"/></svg> ₹10,000 offline limit built in</div>
+      </div>
+    </div>
+
+    <div class="phone-stage">
+      <div class="float-tag limit"><span class="swatch"></span> ₹10,000 limit</div>
+      <div class="float-tag nearby"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 20a1 1 0 100-2 1 1 0 000 2zM8.5 15.5a5 5 0 017 0M5.5 12.5a9 9 0 0113 0"/></svg> Nearby transfer</div>
+      <div class="phone" id="heroPhone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-status">
+            <span>9:41</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="offline-chip">OFFLINE</span>
+              <div class="signal-bars"><span></span><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="phone-body">
+            <div class="pay-card">
+              <div class="label">Sending to</div>
+              <div style="font-size:14px; font-weight:600; color:var(--navy); margin-bottom:14px;">Ramesh Kumar · UPI</div>
+              <div class="amount">₹2,500</div>
+              <div class="pay-row"><span>Recipient</span><span class="mono">ramesh@upi</span></div>
+              <div class="pay-row"><span>Auth</span><span>Fingerprint ✓</span></div>
+            </div>
+            <div class="pay-status-track" style="position:relative;">
+              <div class="pulse-ring" style="width:34px; height:34px; top:18px; left:20px;"></div>
+              <div class="status-icon" id="statusIcon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="statusSvg"><path d="M5 12l5 5L20 7"/></svg>
+              </div>
+              <div class="status-text">
+                <div class="t1" id="statusT1">Transferred offline</div>
+                <div class="t2" id="statusT2">TXN #A93F-0021</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="problem reveal" id="problem">
+  <div class="wrap">
+    <div class="section-head center">
+      <div class="kicker" style="text-align:center;">The problem</div>
+      <h2>No internet shouldn't mean no access to digital payments.</h2>
+      <p>India runs on UPI — but coverage doesn't run everywhere. Millions of everyday payments still get stuck the moment a signal drops.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.82a15 15 0 0120 0M5 12.86a10 10 0 0114 0M8.5 16.9a5 5 0 017 0M12 20h.01"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div>
+        <h4>Poor network areas</h4>
+        <p>Villages, highways and indoor spaces with weak or no cellular coverage.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <h4>Network congestion</h4>
+        <p>Crowded events, festivals and markets where towers overload and payments time out.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <h4>Emergencies</h4>
+        <p>Moments that can't wait for a connection — medical, travel, or urgent transfers.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l2-2 4 4L19 4l2 2-12 12z"/></svg></div>
+        <h4>Rural locations</h4>
+        <p>Areas that remain outside consistent 4G/5G coverage even today.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></div>
+        <h4>Temporary loss</h4>
+        <p>Tunnels, elevators, flights — brief gaps that shouldn't stop a payment.</p>
+      </div>
+    </div>
+    <div class="problem-thesis reveal">Right now, <span class="strike">no signal</span> means no payment. <br>We think that's a solvable problem.</div>
+  </div>
+</section>
+
+<section class="how reveal" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">How OffPay works</div>
+      <h2>Four steps, zero signal required.</h2>
+      <p>The transaction is built and signed entirely on-device, then handed to the recipient's phone directly — no tower in between.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="num">1</div>
+        <h4>Enter recipient</h4>
+        <p>UPI ID, mobile number, or nearby device</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="num">2</div>
+        <h4>Enter amount</h4>
+        <p>Checked against your offline limit</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="num">3</div>
+        <h4>Authenticate</h4>
+        <p>Biometric or PIN, verified on-device</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"></div>
+        <div class="num">4</div>
+        <h4>Transfer offline</h4>
+        <p>Signed and sent via Bluetooth / nearby-device</p>
+      </div>
+    </div>
+    <div class="sync-strip">
+      <div class="left">
+        <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></div>
+        <div>
+          <h4>Internet returns → Securely sync</h4>
+          <p>Every offline transaction settles automatically the moment either device reconnects.</p>
+        </div>
+      </div>
+      <span class="mono" style="font-size:12px; color:#8FA0C7;">avg. sync time: &lt; 4s</span>
+    </div>
+  </div>
+</section>
+
+<section class="features reveal" id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Key features</div>
+      <h2>Everything a payment needs — none of it needs signal.</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card highlight">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+        <h4>Controlled offline limit</h4>
+        <div class="big">₹10,000</div>
+        <p>A hard ceiling per device, enforced cryptographically before any offline transfer is approved.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div>
+        <h4>Offline transactions</h4>
+        <p>Send and receive money with zero mobile data or Wi-Fi connection.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
+        <h4>UPI ID / mobile number</h4>
+        <p>Pay with the identifiers people already know — no new account numbers.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.48M7.76 16.24a6 6 0 010-8.48M19.07 4.93a10 10 0 010 14.14M4.93 19.07a10 10 0 010-14.14"/></svg></div>
+        <h4>Nearby-device transfer</h4>
+        <p>Bluetooth-based handoff between phones in the same room, queue, or vehicle.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1.5"/></svg></div>
+        <h4>Secure authentication</h4>
+        <p>Biometric or PIN verification happens locally before any funds move.</p>
+      </div>
+      <div class="feat-card">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></div>
+        <h4>Automatic synchronization</h4>
+        <p>Queued transfers settle with the bank the instant connectivity returns.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="security reveal" id="security">
+  <div class="wrap security-wrap">
+    <div>
+      <div class="ledger">
+        <div class="ledger-inner">
+          <div class="ledger-head"><span>OFFLINE LEDGER</span><span>SYNC PENDING · 3</span></div>
+          <div class="ledger-row"><div class="dot"></div><div class="txt">Signed → Ramesh Kumar</div><div class="id">A93F-0021</div></div>
+          <div class="ledger-row"><div class="dot"></div><div class="txt">Signed → Priya Store</div><div class="id">B217-4459</div></div>
+          <div class="ledger-row"><div class="dot"></div><div class="txt">Signed → Auto Stand #4</div><div class="id">C038-9902</div></div>
+          <div class="ledger-row"><div class="dot" style="background:var(--blue);"></div><div class="txt">Verifying spend cap…</div><div class="id">₹7,300 / 10,000</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="kicker">Security</div>
+      <h2 style="font-size:32px; font-weight:700; color:var(--navy); margin-bottom:16px; font-family:'Space Grotesk',sans-serif;">Built to be trusted offline, not just online.</h2>
+      <div class="security-list" style="margin-top:24px;">
+        <div class="sec-item">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg></div>
+          <div><h4>Digital signatures</h4><p>Every transaction is cryptographically signed on-device before it ever leaves the phone.</p></div>
+        </div>
+        <div class="sec-item">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 15h6"/></svg></div>
+          <div><h4>Unique transaction IDs</h4><p>Each transfer gets a non-reusable ID, preventing replay or duplication.</p></div>
+        </div>
+        <div class="sec-item">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
+          <div><h4>Offline spending limits</h4><p>A per-device ₹10,000 ceiling keeps exposure small if a phone is ever compromised.</p></div>
+        </div>
+        <div class="sec-item">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          <div><h4>Transaction verification</h4><p>Signatures are re-checked against the ledger the moment sync happens.</p></div>
+        </div>
+        <div class="sec-item">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+          <div><h4>Double-spend protection</h4><p>The running offline balance is tracked locally so the same rupee can't move twice.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mvp reveal" id="mvp">
+  <div class="wrap">
+    <div class="mvp-screens">
+      <div class="mini-phone">
+        <div class="mini-phone-screen">
+          <span class="tag">Step 1</span>
+          <div class="block short"></div>
+          <div class="block"></div>
+          <div class="block short"></div>
+          <div class="circle-cta">Enter Amount</div>
+        </div>
+      </div>
+      <div class="mini-phone">
+        <div class="mini-phone-screen">
+          <span class="tag">Step 3</span>
+          <div class="block short"></div>
+          <div class="block"></div>
+          <div class="block"></div>
+          <div class="circle-cta">Authenticate</div>
+        </div>
+      </div>
+      <div class="mini-phone">
+        <div class="mini-phone-screen">
+          <span class="tag">Step 4</span>
+          <div class="block short"></div>
+          <div class="block"></div>
+          <div class="block short"></div>
+          <div class="circle-cta">Sent Offline</div>
+        </div>
+      </div>
+    </div>
+    <div class="mvp-text">
+      <div class="kicker" style="text-align:center;">OffPay Prototype</div>
+      <h3>We're building the first version of OffPay.</h3>
+      <p style="font-size:15.5px; color:var(--ink-soft); line-height:1.6;">These Figma screens are an early look at the OffPay flow — from entering an amount to an offline transfer settling in the ledger. Rough edges and all, we'd rather show it now than wait.</p>
+      <div class="mvp-question">
+        <span>Would you use offline payments?</span>
+        <a href="#cta" class="btn btn-primary">Give Feedback</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta" id="cta">
+  <div class="wrap final-cta-inner">
+    <h2>Help us build payments<br>that don't depend on connectivity.</h2>
+    <p>Join the early access list — no spam, just an invite when OffPay opens up.</p>
+    <form class="cta-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='You\'re on the list →'; this.querySelector('input').value='';">
+      <input type="email" placeholder="you@email.com" required>
+      <button type="submit" class="btn btn-light">Join Early Access →</button>
+    </form>
+    <div class="cta-note">Building in public · Follow the journey on LinkedIn</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 30 30" fill="none">
+        <rect width="30" height="30" rx="8" fill="#0A1830"/>
+        <path d="M9 20V10L15 15L21 10V20" stroke="#2E6FF6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15" cy="6.5" r="1.4" fill="#12B8A6"/>
+      </svg>
+      OffPay
+    </div>
+    <p>Pay when the internet doesn't. © 2026 OffPay — prototype in progress.</p>
+    <div class="footer-social">
+      <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4V8h4v1.5A6 6 0 0116 8zM2 9h4v12H2zM4 6a2 2 0 100-4 2 2 0 000 4z"/></svg></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // hero phone cycle: online -> going offline -> paid offline -> synced -> repeat
+  const phone = document.getElementById('heroPhone');
+  const t1 = document.getElementById('statusT1');
+  const t2 = document.getElementById('statusT2');
+  const svg = document.getElementById('statusSvg');
+
+  const states = [
+    { cls: [], t1:'Ready to send', t2:'Signal: strong', icon:'<circle cx="12" cy="12" r="8"/>' },
+    { cls: ['offline'], t1:'No signal detected', t2:'Switching to offline mode', icon:'<circle cx="12" cy="12" r="8"/>' },
+    { cls: ['offline'], t1:'Transferred offline', t2:'TXN #A93F-0021', icon:'<path d="M5 12l5 5L20 7"/>' },
+    { cls: ['offline','synced'], t1:'Back online — syncing', t2:'Confirming with bank', icon:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>' },
+    { cls: ['synced'], t1:'Synced successfully', t2:'TXN #A93F-0021 · settled', icon:'<path d="M5 12l5 5L20 7"/>' },
+  ];
+  let idx = 0;
+  function applyState(){
+    const s = states[idx];
+    phone.className = 'phone ' + s.cls.join(' ');
+    t1.textContent = s.t1;
+    t2.textContent = s.t2;
+    svg.innerHTML = s.icon;
+    idx = (idx + 1) % states.length;
+  }
+  applyState();
+  setInterval(applyState, 2200);
+</script>
+</body>
+</html>
