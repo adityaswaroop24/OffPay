@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OffPay — Pay when the internet doesn't</title>
+<title>OffPay | Explore the offline checkout prototype</title>
+<meta name="description" content="Try a simulated ₹100 checkout and see what a shopper and shopkeeper see when the signal drops. No real money moves.">
+<!-- Optional for GitHub Pages: set content to the HTTPS URL of your own OffPay server's /api endpoint. -->
+<meta name="offpay-api" content="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -50,7 +53,7 @@
   }
 
   /* ---------- reveal on scroll ---------- */
-  .reveal{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal-enabled .reveal:not(.in){ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s ease; }
   .reveal.in{ opacity:1; transform:translateY(0); }
 
   /* ---------- NAV ---------- */
@@ -368,6 +371,29 @@
     .sync-strip{ flex-direction:column; align-items:flex-start; }
     .phone{ width:250px; height:508px; }
   }
+
+  section[id]{scroll-margin-top:90px}
+  [hidden]{display:none!important}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .demo,.feedback-form{max-width:640px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,4vw,32px)}
+  .demo-merchant{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--navy);font-weight:700;font-size:1.15rem}
+  .demo-result{background:var(--bg-soft);border-radius:14px;padding:16px;margin:16px 0;display:grid;gap:8px;color:var(--navy)}
+  .demo-state{font-weight:800}.demo-state[data-state="pending"]{color:#805100}.demo-state[data-state="confirmed"]{color:#09634d}.demo-state[data-state="failed"]{color:#a62d25}
+  .demo-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .demo-note{text-align:center;margin:20px auto 0}
+  .demo-note a{text-decoration:underline;color:var(--blue-deep)}
+  .feedback{padding:clamp(48px,8vw,96px) 0}
+  .feedback-form{display:grid;gap:12px;justify-items:start}
+  .feedback-form label{font-weight:600}
+  .feedback-form textarea{width:100%;padding:12px;border:1px solid #8091ab;border-radius:12px;font:inherit;resize:vertical}
+  .feedback-form p{color:var(--ink-soft)}
+  .form-status{min-height:1.5em;font-size:.9rem;margin-top:8px}
+  .final-cta .form-status{color:#e1e9fc}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  :focus-visible{outline:3px solid #087e70;outline-offset:3px}
+  .final-cta :focus-visible{outline-color:#60ebd2}
+  @media (max-width:640px){.demo-actions .btn{width:100%}.demo-actions{display:grid}}
+
 </style>
 </head>
 <body>
@@ -396,22 +422,22 @@
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow"><span class="dot"></span> Prototype live — built for India's connectivity gaps</div>
-      <h1>Digital payments,<br>even <span>without internet.</span></h1>
-      <p class="lead">OffPay lets you send and receive money over Bluetooth and nearby-device transfer when there's no signal — then syncs securely the moment you're back online. Pay when the internet doesn't.</p>
+      <div class="eyebrow"><span class="dot"></span> Prototype · No real money moves</div>
+      <h1>What happens to your payment <span>when the signal drops?</span></h1>
+      <p class="lead">Try a simulated ₹100 checkout. See what a shopper and a shopkeeper would see while the payment is pending, and how they’d know whether it went through when the connection returns.</p>
       <div class="hero-actions">
-        <a href="#mvp" class="btn btn-primary">View Prototype →</a>
+        <a href="#mvp" class="btn btn-primary">Try the ₹100 demo →</a>
         <a href="#cta" class="btn btn-ghost">Join Early Access</a>
       </div>
       <div class="hero-meta">
-        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m8-8H4"/></svg> No SIM, no signal, no problem</div>
-        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m8-8H4"/></svg> ₹10,000 offline limit built in</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m8-8H4"/></svg> Built around the shop checkout</div>
+        <div class="item"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 4v16m8-8H4"/></svg> No bank details needed for this demo</div>
       </div>
     </div>
 
     <div class="phone-stage">
-      <div class="float-tag limit"><span class="swatch"></span> ₹10,000 limit</div>
-      <div class="float-tag nearby"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 20a1 1 0 100-2 1 1 0 000 2zM8.5 15.5a5 5 0 017 0M5.5 12.5a9 9 0 0113 0"/></svg> Nearby transfer</div>
+      <div class="float-tag limit"><span class="swatch"></span> Simulated checkout</div>
+      <div class="float-tag nearby"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 20a1 1 0 100-2 1 1 0 000 2zM8.5 15.5a5 5 0 017 0M5.5 12.5a9 9 0 0113 0"/></svg> Signal returns</div>
       <div class="phone" id="heroPhone">
         <div class="phone-notch"></div>
         <div class="phone-screen">
@@ -424,11 +450,11 @@
           </div>
           <div class="phone-body">
             <div class="pay-card">
-              <div class="label">Sending to</div>
-              <div style="font-size:14px; font-weight:600; color:var(--navy); margin-bottom:14px;">Ramesh Kumar · UPI</div>
-              <div class="amount">₹2,500</div>
-              <div class="pay-row"><span>Recipient</span><span class="mono">ramesh@upi</span></div>
-              <div class="pay-row"><span>Auth</span><span>Fingerprint ✓</span></div>
+              <div class="label">Sample checkout</div>
+              <div style="font-size:14px; font-weight:600; color:var(--navy); margin-bottom:14px;">Priya’s Store</div>
+              <div class="amount">₹100</div>
+              <div class="pay-row"><span>Recipient</span><span class="mono">DEMO-001</span></div>
+              <div class="pay-row"><span>Mode</span><span>Simulation</span></div>
             </div>
             <div class="pay-status-track" style="position:relative;">
               <div class="pulse-ring" style="width:34px; height:34px; top:18px; left:20px;"></div>
@@ -436,7 +462,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" id="statusSvg"><path d="M5 12l5 5L20 7"/></svg>
               </div>
               <div class="status-text">
-                <div class="t1" id="statusT1">Transferred offline</div>
+                <div class="t1" id="statusT1">Pending sync</div>
                 <div class="t2" id="statusT2">TXN #A93F-0021</div>
               </div>
             </div>
@@ -452,7 +478,7 @@
     <div class="section-head center">
       <div class="kicker" style="text-align:center;">The problem</div>
       <h2>No internet shouldn't mean no access to digital payments.</h2>
-      <p>India runs on UPI — but coverage doesn't run everywhere. Millions of everyday payments still get stuck the moment a signal drops.</p>
+      <p>When the signal drops at checkout, the shopper may not know whether to try again, and the shopkeeper may not know whether they’ve been paid.</p>
     </div>
     <div class="problem-grid">
       <div class="problem-card">
@@ -481,52 +507,51 @@
         <p>Tunnels, elevators, flights — brief gaps that shouldn't stop a payment.</p>
       </div>
     </div>
-    <div class="problem-thesis reveal">Right now, <span class="strike">no signal</span> means no payment. <br>We think that's a solvable problem.</div>
+    <div class="problem-thesis reveal">At checkout, <span class="strike">no signal</span> can leave both sides guessing. <br>We think that's a solvable problem.</div>
   </div>
 </section>
 
 <section class="how reveal" id="how">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">How OffPay works</div>
-      <h2>Four steps, zero signal required.</h2>
-      <p>The transaction is built and signed entirely on-device, then handed to the recipient's phone directly — no tower in between.</p>
+      <div class="kicker">Proposed checkout flow</div>
+      <h2>Four steps in the proposed flow.</h2>
+      <p>We’re exploring how nearby devices could exchange a payment request and show a shared status until it can be verified.</p>
     </div>
     <div class="flow">
       <div class="flow-step">
         <div class="flow-line"></div>
         <div class="num">1</div>
         <h4>Enter recipient</h4>
-        <p>UPI ID, mobile number, or nearby device</p>
+        <p>Choose the shop in the demo</p>
       </div>
       <div class="flow-step">
         <div class="flow-line"></div>
         <div class="num">2</div>
         <h4>Enter amount</h4>
-        <p>Checked against your offline limit</p>
+        <p>Enter the purchase amount</p>
       </div>
       <div class="flow-step">
         <div class="flow-line"></div>
         <div class="num">3</div>
         <h4>Authenticate</h4>
-        <p>Biometric or PIN, verified on-device</p>
+        <p>A device PIN or biometric check is proposed</p>
       </div>
       <div class="flow-step">
         <div class="flow-line"></div>
         <div class="num">4</div>
-        <h4>Transfer offline</h4>
-        <p>Signed and sent via Bluetooth / nearby-device</p>
+        <h4>Mark as pending</h4>
+        <p>The shop sees that payment isn’t confirmed yet</p>
       </div>
     </div>
     <div class="sync-strip">
       <div class="left">
         <div class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></div>
         <div>
-          <h4>Internet returns → Securely sync</h4>
-          <p>Every offline transaction settles automatically the moment either device reconnects.</p>
+          <h4>Signal returns → Check the outcome</h4>
+          <p>The demo shows two outcomes after reconnecting: confirmed or failed.</p>
         </div>
       </div>
-      <span class="mono" style="font-size:12px; color:#8FA0C7;">avg. sync time: &lt; 4s</span>
     </div>
   </div>
 </section>
@@ -534,40 +559,40 @@
 <section class="features reveal" id="features">
   <div class="wrap">
     <div class="section-head">
-      <div class="kicker">Key features</div>
-      <h2>Everything a payment needs — none of it needs signal.</h2>
+      <div class="kicker">Planned features</div>
+      <h2>What we’re exploring beyond the demo</h2>
     </div>
     <div class="feat-grid">
       <div class="feat-card highlight">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
         <h4>Controlled offline limit</h4>
         <div class="big">₹10,000</div>
-        <p>A hard ceiling per device, enforced cryptographically before any offline transfer is approved.</p>
+        <p>Illustrative limit under consideration, not enforced in this demo.</p>
       </div>
       <div class="feat-card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/><line x1="1" y1="1" x2="23" y2="23"/></svg></div>
         <h4>Offline transactions</h4>
-        <p>Send and receive money with zero mobile data or Wi-Fi connection.</p>
+        <p>Explore how to capture a payment request during a connectivity drop.</p>
       </div>
       <div class="feat-card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div>
         <h4>UPI ID / mobile number</h4>
-        <p>Pay with the identifiers people already know — no new account numbers.</p>
+        <p>Familiar identifiers are being considered. There’s no UPI integration in this demo.</p>
       </div>
       <div class="feat-card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.48M7.76 16.24a6 6 0 010-8.48M19.07 4.93a10 10 0 010 14.14M4.93 19.07a10 10 0 010-14.14"/></svg></div>
         <h4>Nearby-device transfer</h4>
-        <p>Bluetooth-based handoff between phones in the same room, queue, or vehicle.</p>
+        <p>Bluetooth handoff between nearby phones is a possible approach, not part of this demo.</p>
       </div>
       <div class="feat-card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1.5"/></svg></div>
         <h4>Secure authentication</h4>
-        <p>Biometric or PIN verification happens locally before any funds move.</p>
+        <p>Explore device authentication. This demo never asks for a PIN.</p>
       </div>
       <div class="feat-card">
         <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></div>
         <h4>Automatic synchronization</h4>
-        <p>Queued transfers settle with the bank the instant connectivity returns.</p>
+        <p>Explore how pending requests can be verified once a connection returns.</p>
       </div>
     </div>
   </div>
@@ -578,7 +603,7 @@
     <div>
       <div class="ledger">
         <div class="ledger-inner">
-          <div class="ledger-head"><span>OFFLINE LEDGER</span><span>SYNC PENDING · 3</span></div>
+          <div class="ledger-head"><span>SAMPLE LEDGER</span><span>SYNC PENDING · 3</span></div>
           <div class="ledger-row"><div class="dot"></div><div class="txt">Signed → Ramesh Kumar</div><div class="id">A93F-0021</div></div>
           <div class="ledger-row"><div class="dot"></div><div class="txt">Signed → Priya Store</div><div class="id">B217-4459</div></div>
           <div class="ledger-row"><div class="dot"></div><div class="txt">Signed → Auto Stand #4</div><div class="id">C038-9902</div></div>
@@ -588,85 +613,82 @@
     </div>
     <div>
       <div class="kicker">Security</div>
-      <h2 style="font-size:32px; font-weight:700; color:var(--navy); margin-bottom:16px; font-family:'Space Grotesk',sans-serif;">Built to be trusted offline, not just online.</h2>
+      <h2 style="font-size:32px; font-weight:700; color:var(--navy); margin-bottom:16px; font-family:'Space Grotesk',sans-serif;">Security questions we still need to test</h2>
       <div class="security-list" style="margin-top:24px;">
         <div class="sec-item">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg></div>
-          <div><h4>Digital signatures</h4><p>Every transaction is cryptographically signed on-device before it ever leaves the phone.</p></div>
+          <div><h4>Digital signatures</h4><p>Could signing a request on the device help verify that it wasn’t changed?</p></div>
         </div>
         <div class="sec-item">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M9 15h6"/></svg></div>
-          <div><h4>Unique transaction IDs</h4><p>Each transfer gets a non-reusable ID, preventing replay or duplication.</p></div>
+          <div><h4>Unique transaction IDs</h4><p>Test whether a request can be recognized if it is submitted more than once.</p></div>
         </div>
         <div class="sec-item">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg></div>
-          <div><h4>Offline spending limits</h4><p>A per-device ₹10,000 ceiling keeps exposure small if a phone is ever compromised.</p></div>
+          <div><h4>Offline spending limits</h4><p>Test how spending limits could be enforced while disconnected.</p></div>
         </div>
         <div class="sec-item">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
-          <div><h4>Transaction verification</h4><p>Signatures are re-checked against the ledger the moment sync happens.</p></div>
+          <div><h4>Transaction verification</h4><p>Explore how to verify records after reconnecting.</p></div>
         </div>
         <div class="sec-item">
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
-          <div><h4>Double-spend protection</h4><p>The running offline balance is tracked locally so the same rupee can't move twice.</p></div>
+          <div><h4>Double-spend protection</h4><p>Double-spending remains an open problem. This demo does not prevent it.</p></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="mvp reveal" id="mvp">
+<section class="mvp" id="mvp">
   <div class="wrap">
-    <div class="mvp-screens">
-      <div class="mini-phone">
-        <div class="mini-phone-screen">
-          <span class="tag">Step 1</span>
-          <div class="block short"></div>
-          <div class="block"></div>
-          <div class="block short"></div>
-          <div class="circle-cta">Enter Amount</div>
-        </div>
+    <div class="section-head center">
+      <div class="kicker">Interactive prototype</div>
+      <h2>Try a ₹100 shop checkout</h2>
+      <p>A simulation. No bank details, no Bluetooth pairing, and no real money.</p>
+    </div>
+    <div class="demo">
+      <p class="demo-merchant">Priya’s Store <strong>₹100</strong></p>
+      <div id="demo-result" class="demo-result" role="status" aria-atomic="true">
+        <p class="demo-state" id="demo-state" data-state="ready">Ready to pay</p>
+        <p id="demo-shopper">Shopper: Start the demo to see what happens when your connection drops.</p>
+        <p id="demo-shop">Shopkeeper: Waiting for a payment attempt.</p>
       </div>
-      <div class="mini-phone">
-        <div class="mini-phone-screen">
-          <span class="tag">Step 3</span>
-          <div class="block short"></div>
-          <div class="block"></div>
-          <div class="block"></div>
-          <div class="circle-cta">Authenticate</div>
-        </div>
-      </div>
-      <div class="mini-phone">
-        <div class="mini-phone-screen">
-          <span class="tag">Step 4</span>
-          <div class="block short"></div>
-          <div class="block"></div>
-          <div class="block short"></div>
-          <div class="circle-cta">Sent Offline</div>
-        </div>
+      <div class="demo-actions">
+        <button type="button" id="demo-next" class="btn btn-primary">Simulate signal drop</button>
+        <button type="button" id="demo-fail" class="btn btn-ghost" hidden>Reconnect: failed</button>
+        <button type="button" id="demo-reset" class="btn btn-ghost" hidden>Start over</button>
       </div>
     </div>
-    <div class="mvp-text">
-      <div class="kicker" style="text-align:center;">OffPay Prototype</div>
-      <h3>We're building the first version of OffPay.</h3>
-      <p style="font-size:15.5px; color:var(--ink-soft); line-height:1.6;">These Figma screens are an early look at the OffPay flow — from entering an amount to an offline transfer settling in the ledger. Rough edges and all, we'd rather show it now than wait.</p>
-      <div class="mvp-question">
-        <span>Would you use offline payments?</span>
-        <a href="#cta" class="btn btn-primary">Give Feedback</a>
-      </div>
-    </div>
+    <noscript><p class="demo-note">Example: signal drops → payment pending → reconnect → confirmed or failed. Enable JavaScript to try it.</p></noscript>
+    <p class="demo-note"><a href="#feedback">Give feedback on the demo →</a></p>
+  </div>
+</section>
+
+<section class="feedback" id="feedback">
+  <div class="wrap">
+    <form class="feedback-form" id="feedback-form" data-kind="feedback">
+      <div class="kicker">Help shape OffPay</div>
+      <h2>What did you do the last time a payment got stuck?</h2>
+      <label for="feedback-answer">Tell us what happened</label>
+      <textarea id="feedback-answer" name="answer" rows="4" minlength="5" maxlength="1000" required disabled placeholder="Example: I waited, then paid in cash."></textarea>
+      <p id="feedback-privacy">Please don’t share account numbers, UPI IDs, PINs, or transaction IDs.</p>
+      <button type="submit" class="btn btn-primary" disabled>Send feedback</button>
+      <p class="form-status" id="feedback-status" role="status" aria-live="polite">Feedback is not open yet.</p>
+    </form>
   </div>
 </section>
 
 <section class="final-cta" id="cta">
   <div class="wrap final-cta-inner">
-    <h2>Help us build payments<br>that don't depend on connectivity.</h2>
-    <p>Join the early access list — no spam, just an invite when OffPay opens up.</p>
-    <form class="cta-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='You\'re on the list →'; this.querySelector('input').value='';">
-      <input type="email" placeholder="you@email.com" required>
-      <button type="submit" class="btn btn-light">Join Early Access →</button>
+    <h2>Join the OffPay early access list</h2>
+    <p>Leave your email if you’d like an invite to try a future version.</p>
+    <form class="cta-form" id="waitlist-form" data-kind="waitlist">
+      <label class="sr-only" for="waitlist-email">Email address</label>
+      <input id="waitlist-email" type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@email.com" required disabled>
+      <button type="submit" class="btn btn-light" disabled>Join Early Access</button>
     </form>
-    <div class="cta-note">Building in public · Follow the journey on LinkedIn</div>
+    <p class="form-status" id="waitlist-status" role="status" aria-live="polite">Early access signups are not open yet.</p>
   </div>
 </section>
 
@@ -681,18 +703,18 @@
       OffPay
     </div>
     <p>Pay when the internet doesn't. © 2026 OffPay — prototype in progress.</p>
-    <div class="footer-social">
-      <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4V8h4v1.5A6 6 0 0116 8zM2 9h4v12H2zM4 6a2 2 0 100-4 2 2 0 000 4z"/></svg></a>
-    </div>
   </div>
 </footer>
 
 <script>
   // scroll reveal
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('reveal-enabled');
   const io = new IntersectionObserver((entries)=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  }
 
   // hero phone cycle: online -> going offline -> paid offline -> synced -> repeat
   const phone = document.getElementById('heroPhone');
@@ -701,11 +723,11 @@
   const svg = document.getElementById('statusSvg');
 
   const states = [
-    { cls: [], t1:'Ready to send', t2:'Signal: strong', icon:'<circle cx="12" cy="12" r="8"/>' },
-    { cls: ['offline'], t1:'No signal detected', t2:'Switching to offline mode', icon:'<circle cx="12" cy="12" r="8"/>' },
-    { cls: ['offline'], t1:'Transferred offline', t2:'TXN #A93F-0021', icon:'<path d="M5 12l5 5L20 7"/>' },
-    { cls: ['offline','synced'], t1:'Back online — syncing', t2:'Confirming with bank', icon:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>' },
-    { cls: ['synced'], t1:'Synced successfully', t2:'TXN #A93F-0021 · settled', icon:'<path d="M5 12l5 5L20 7"/>' },
+    { cls: [], t1:'Ready to try', t2:'Signal: strong', icon:'<circle cx="12" cy="12" r="8"/>' },
+    { cls: ['offline'], t1:'No signal detected', t2:'Connection dropped', icon:'<circle cx="12" cy="12" r="8"/>' },
+    { cls: ['offline'], t1:'Pending sync', t2:'Not confirmed yet', icon:'<path d="M5 12l5 5L20 7"/>' },
+    { cls: ['offline','synced'], t1:'Back online — syncing', t2:'Checking demo outcome', icon:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>' },
+    { cls: ['synced'], t1:'Confirmed in demo', t2:'No money moved', icon:'<path d="M5 12l5 5L20 7"/>' },
   ];
   let idx = 0;
   function applyState(){
@@ -717,7 +739,89 @@
     idx = (idx + 1) % states.length;
   }
   applyState();
-  setInterval(applyState, 2200);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(applyState, 2200);
+  }
+
+  const demoStates = {
+    ready: ["Ready to pay", "Start the demo to see what happens when your connection drops.", "Waiting for a payment attempt."],
+    pending: ["Pending sync · signal lost", "Your payment is not confirmed. Wait for an update before trying again.", "Do not mark the order as paid yet."],
+    confirmed: ["Confirmed · simulation", "The demo shows your payment as confirmed after reconnecting.", "You can mark the sample order as paid. No money moved."],
+    failed: ["Failed · simulation", "The demo shows that this payment did not go through.", "The order is still unpaid. Agree on another way to pay."]
+  };
+  const next = document.getElementById("demo-next");
+  const fail = document.getElementById("demo-fail");
+  const reset = document.getElementById("demo-reset");
+  const stateEl = document.getElementById("demo-state");
+  function showDemo(state) {
+    const [title, shopper, shop] = demoStates[state];
+    stateEl.textContent = title;
+    stateEl.dataset.state = state;
+    document.getElementById("demo-shopper").textContent = "Shopper: " + shopper;
+    document.getElementById("demo-shop").textContent = "Shopkeeper: " + shop;
+    next.textContent = state === "ready" ? "Simulate signal drop" : "Reconnect: confirmed";
+    next.hidden = state === "confirmed" || state === "failed";
+    fail.hidden = state !== "pending";
+    reset.hidden = state === "ready";
+    (next.hidden ? reset : next).focus();
+  }
+  next.addEventListener("click", () => showDemo(stateEl.dataset.state === "ready" ? "pending" : "confirmed"));
+  fail.addEventListener("click", () => showDemo("failed"));
+  reset.addEventListener("click", () => showDemo("ready"));
+
+  const configuredApi = document.querySelector('meta[name="offpay-api"]').content.trim();
+  let api = "";
+  if (configuredApi) {
+    try {
+      const url = new URL(configuredApi);
+      if (url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash) api = url.href.replace(/\/$/, "");
+    } catch {}
+  } else if (location.protocol === "http:" || location.protocol === "https:") {
+    api = "/api";
+  }
+  async function enableForms() {
+    if (!api) return;
+    try {
+      const ready = await fetch(api + "/status", {signal: AbortSignal.timeout(5000)});
+      if (!ready.ok || (await ready.json()).ready !== true) return;
+    } catch { return; }
+    for (const kind of ["waitlist", "feedback"]) {
+      const form = document.getElementById(kind + "-form");
+      const status = document.getElementById(kind + "-status");
+      const controls = Array.from(form.querySelectorAll("input,textarea,button"));
+      controls.forEach(control => { control.disabled = false; });
+      status.textContent = "";
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const input = form.querySelector("input,textarea");
+        const payload = { [input.name]: input.value.trim() };
+        controls.forEach(control => { control.disabled = true; });
+        status.textContent = "Saving…";
+        try {
+          const response = await fetch(api + "/" + kind, {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload), signal: AbortSignal.timeout(10000)
+          });
+          const result = await response.json();
+          if (!response.ok || result.saved !== true) {
+            if (response.status === 400 && result.message) {
+              status.textContent = result.message;
+              return;
+            }
+            throw new Error("Not saved");
+          }
+          form.reset();
+          status.textContent = kind === "waitlist" ? "You’re on the list." : "Thanks. Your feedback was saved.";
+        } catch {
+          status.textContent = "Couldn’t confirm your submission. Wait a moment and try again.";
+        } finally {
+          controls.forEach(control => { control.disabled = false; });
+        }
+      });
+    }
+  }
+  enableForms();
 </script>
 </body>
 </html>

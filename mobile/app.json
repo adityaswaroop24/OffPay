@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "OffPay Demo",
+    "slug": "offpay-demo",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan OffPay wallet codes.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Approve OffPay test transfers."
+        }
+      ]
+    ]
+  }
+}
